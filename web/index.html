@@ -1,0 +1,266 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-mono), monospace; }
+
+.pw-root { padding: 0 0 2rem; }
+
+.pw-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.pw-logo { display: flex; align-items: center; gap: 10px; }
+.pw-logo-icon { width: 32px; height: 32px; background: #0ea370; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.pw-logo-icon svg { width: 18px; height: 18px; }
+.pw-logo-name { font-size: 15px; font-weight: 500; color: var(--color-text-primary); letter-spacing: -0.3px; }
+.pw-logo-sub { font-size: 11px; color: var(--color-text-tertiary); letter-spacing: 0.5px; text-transform: uppercase; }
+.pw-header-meta { display: flex; align-items: center; gap: 16px; }
+.pw-cloud-badge { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 10px; background: #FF9900; color: #fff; border-radius: 6px; font-weight: 500; letter-spacing: 0.3px; }
+.pw-cloud-badge svg { width: 14px; height: 14px; }
+.pw-sync { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-text-tertiary); }
+.pw-sync-dot { width: 6px; height: 6px; background: #0ea370; border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.pw-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+.pw-stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; }
+.pw-stat-label { font-size: 10px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: 8px; }
+.pw-stat-value { font-size: 26px; font-weight: 500; color: var(--color-text-primary); line-height: 1; }
+.pw-stat-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 4px; }
+.pw-stat-value.green { color: #0ea370; }
+.pw-stat-value.red { color: #e24b4a; }
+.pw-stat-value.amber { color: #ba7517; }
+
+.pw-controls { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+.pw-filter-label { font-size: 11px; color: var(--color-text-tertiary); letter-spacing: 0.5px; text-transform: uppercase; }
+.pw-pill { font-size: 11px; padding: 4px 12px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: all .15s; font-family: var(--font-mono); }
+.pw-pill:hover { background: var(--color-background-secondary); }
+.pw-pill.active { background: #0ea370; border-color: #0ea370; color: #fff; }
+.pw-search { margin-left: auto; display: flex; align-items: center; gap: 6px; border: 0.5px solid var(--color-border-secondary); border-radius: 6px; padding: 5px 10px; background: var(--color-background-primary); }
+.pw-search input { border: none; outline: none; background: transparent; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-primary); width: 140px; }
+.pw-search i { color: var(--color-text-tertiary); font-size: 13px; }
+
+.pw-table { width: 100%; border-collapse: collapse; }
+.pw-table th { font-size: 10px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--color-text-tertiary); text-align: left; padding: 6px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); font-weight: 400; }
+.pw-table td { padding: 10px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: middle; }
+.pw-row { transition: background .1s; cursor: pointer; }
+.pw-row:hover { background: var(--color-background-secondary); }
+.pw-row:last-child td { border-bottom: none; }
+
+.status-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+.status-badge.success { background: #eaf3de; color: #3b6d11; }
+.status-badge.failure { background: #fcebeb; color: #a32d2d; }
+.status-badge.running { background: #e6f1fb; color: #185fa5; }
+.status-badge.queued  { background: #faeeda; color: #854f0b; }
+.status-badge.cancelled { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+@media (prefers-color-scheme: dark) {
+  .status-badge.success { background: #173404; color: #c0dd97; }
+  .status-badge.failure { background: #501313; color: #f09595; }
+  .status-badge.running { background: #042c53; color: #85b7eb; }
+  .status-badge.queued  { background: #412402; color: #fac775; }
+}
+
+.run-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.run-dot.success { background: #0ea370; }
+.run-dot.failure { background: #e24b4a; }
+.run-dot.running { background: #378add; animation: pulse 1.2s infinite; }
+.run-dot.queued  { background: #ba7517; }
+.run-dot.cancelled { background: var(--color-text-tertiary); }
+
+.pw-repo { font-size: 12px; color: var(--color-text-primary); font-weight: 500; }
+.pw-workflow { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.pw-branch { font-size: 11px; font-family: var(--font-mono); color: var(--color-text-tertiary); background: var(--color-background-secondary); padding: 2px 7px; border-radius: 4px; display: inline-block; }
+.pw-sha { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-tertiary); }
+.pw-actor { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--color-text-secondary); }
+.pw-avatar { width: 20px; height: 20px; border-radius: 50%; background: var(--color-background-secondary); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 500; color: var(--color-text-secondary); border: 0.5px solid var(--color-border-secondary); flex-shrink: 0; }
+.pw-duration { font-size: 11px; color: var(--color-text-secondary); font-family: var(--font-mono); }
+.pw-time { font-size: 11px; color: var(--color-text-tertiary); white-space: nowrap; }
+.pw-bar-wrap { width: 80px; height: 4px; background: var(--color-background-secondary); border-radius: 2px; overflow: hidden; }
+.pw-bar { height: 100%; border-radius: 2px; transition: width .4s; }
+.pw-bar.success { background: #0ea370; }
+.pw-bar.failure { background: #e24b4a; }
+.pw-bar.running { background: #378add; animation: barSlide 1.5s linear infinite; background: linear-gradient(90deg,#378add 30%,#85b7eb 60%,#378add 90%); background-size: 200%; }
+@keyframes barSlide { from{background-position:100%} to{background-position:-100%} }
+
+.pw-spark { display: flex; gap: 2px; align-items: flex-end; height: 24px; }
+.pw-spark-bar { width: 5px; border-radius: 1px; }
+
+.empty-state { padding: 2rem; text-align: center; color: var(--color-text-tertiary); font-size: 12px; }
+</style>
+
+<div class="pw-root">
+  <div class="pw-header">
+    <div class="pw-logo">
+      <div class="pw-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>
+        </svg>
+      </div>
+      <div>
+        <div class="pw-logo-name">PipeWatch</div>
+        <div class="pw-logo-sub">CI/CD Monitor</div>
+      </div>
+    </div>
+    <div class="pw-header-meta">
+      <div class="pw-sync"><div class="pw-sync-dot"></div>Live</div>
+      <div class="pw-cloud-badge">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 18H5a5 5 0 0 1-.5-9.98A7 7 0 0 1 19.92 10H21a3 3 0 0 1 .5 5.96V18H13.5Z"/></svg>
+        AWS
+      </div>
+    </div>
+  </div>
+
+  <div class="pw-stats">
+    <div class="pw-stat">
+      <div class="pw-stat-label">Total Runs</div>
+      <div class="pw-stat-value" id="stat-total">0</div>
+      <div class="pw-stat-sub">last 24 hours</div>
+    </div>
+    <div class="pw-stat">
+      <div class="pw-stat-label">Success Rate</div>
+      <div class="pw-stat-value green" id="stat-rate">—</div>
+      <div class="pw-stat-sub" id="stat-rate-sub">—</div>
+    </div>
+    <div class="pw-stat">
+      <div class="pw-stat-label">Active</div>
+      <div class="pw-stat-value amber" id="stat-active">0</div>
+      <div class="pw-stat-sub">running + queued</div>
+    </div>
+    <div class="pw-stat">
+      <div class="pw-stat-label">Avg Duration</div>
+      <div class="pw-stat-value" id="stat-avg">—</div>
+      <div class="pw-stat-sub">across all repos</div>
+    </div>
+  </div>
+
+  <div class="pw-controls">
+    <span class="pw-filter-label">Filter</span>
+    <button class="pw-pill active" onclick="setFilter('all',this)">All</button>
+    <button class="pw-pill" onclick="setFilter('running',this)">Running</button>
+    <button class="pw-pill" onclick="setFilter('failure',this)">Failed</button>
+    <button class="pw-pill" onclick="setFilter('success',this)">Success</button>
+    <div class="pw-search">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input id="search-input" type="text" placeholder="Search repo or workflow…" oninput="renderTable()">
+    </div>
+  </div>
+
+  <table class="pw-table" id="pw-table">
+    <thead>
+      <tr>
+        <th style="width:18px"></th>
+        <th>Repository / Workflow</th>
+        <th>Branch</th>
+        <th>Triggered by</th>
+        <th>Status</th>
+        <th>Duration</th>
+        <th>History</th>
+        <th>Started</th>
+      </tr>
+    </thead>
+    <tbody id="pw-tbody"></tbody>
+  </table>
+</div>
+
+<script>
+const REPOS = [
+  { repo: 'pipewatch/core',        workflow: 'Build & Test',      branch: 'main',            actor: 'AL', actorName: 'alicia.l',   status: 'success',   dur: 142, started: 4,   history: [1,1,1,1,0,1,1,1,1,1] },
+  { repo: 'pipewatch/core',        workflow: 'Deploy to ECS',     branch: 'main',            actor: 'AL', actorName: 'alicia.l',   status: 'running',   dur: 62,  started: 1,   history: [1,1,0,1,1,1,1,1,1,1] },
+  { repo: 'pipewatch/api-gateway', workflow: 'CI Pipeline',       branch: 'feat/auth-v2',    actor: 'MK', actorName: 'mk.osei',    status: 'failure',   dur: 89,  started: 12,  history: [1,1,1,0,1,1,0,0,1,0] },
+  { repo: 'pipewatch/api-gateway', workflow: 'Lint & Format',     branch: 'feat/auth-v2',    actor: 'MK', actorName: 'mk.osei',    status: 'failure',   dur: 17,  started: 13,  history: [1,1,1,0,1,1,0,0,1,0] },
+  { repo: 'pipewatch/web-ui',      workflow: 'Build & Test',      branch: 'main',            actor: 'SR', actorName: 'sruiz',      status: 'success',   dur: 78,  started: 30,  history: [1,1,1,1,1,1,1,1,1,1] },
+  { repo: 'pipewatch/web-ui',      workflow: 'Deploy to S3/CF',   branch: 'main',            actor: 'SR', actorName: 'sruiz',      status: 'success',   dur: 35,  started: 32,  history: [1,1,1,1,1,1,1,1,1,1] },
+  { repo: 'pipewatch/metrics-svc', workflow: 'Unit Tests',        branch: 'fix/mem-leak',    actor: 'JB', actorName: 'j.bauer',    status: 'running',   dur: 44,  started: 3,   history: [0,1,1,1,0,1,1,1,1,1] },
+  { repo: 'pipewatch/metrics-svc', workflow: 'Integration Tests', branch: 'fix/mem-leak',    actor: 'JB', actorName: 'j.bauer',    status: 'queued',    dur: null,started: 3,   history: [0,1,1,1,0,1,1,1,1,1] },
+  { repo: 'pipewatch/infra',       workflow: 'Terraform Plan',    branch: 'infra/ecs-resize', actor: 'NP', actorName: 'n.patel',   status: 'success',   dur: 55,  started: 60,  history: [1,1,0,1,1,1,1,1,1,1] },
+  { repo: 'pipewatch/infra',       workflow: 'Terraform Apply',   branch: 'infra/ecs-resize', actor: 'NP', actorName: 'n.patel',   status: 'success',   dur: 210, started: 65,  history: [1,1,0,1,1,1,1,1,1,1] },
+  { repo: 'pipewatch/notifications',workflow: 'Release',          branch: 'release/v1.4.0',  actor: 'AL', actorName: 'alicia.l',   status: 'cancelled', dur: 28,  started: 90,  history: [1,1,1,1,1,1,1,1,0,1] },
+  { repo: 'pipewatch/event-bus',   workflow: 'Security Scan',     branch: 'main',            actor: 'JB', actorName: 'j.bauer',    status: 'success',   dur: 198, started: 120, history: [1,1,1,1,1,1,1,1,1,1] },
+];
+
+const SHAS = ['a3f92b1','d18e44c','7c3a1f0','2b9d56e','f4a8c2d','1e7b93a','9c2d4f1','6a0e38b'];
+let currentFilter = 'all';
+
+function timeAgo(mins) {
+  if (mins < 60) return mins + 'm ago';
+  const h = Math.floor(mins/60); return h + 'h ago';
+}
+function fmtDur(s) {
+  if (!s && s !== 0) return '—';
+  const m = Math.floor(s/60), sec = s%60;
+  return m > 0 ? m+'m '+sec+'s' : sec+'s';
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.pw-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+function makeSparkline(history, status) {
+  const colors = { 1: '#0ea370', 0: '#e24b4a' };
+  return history.map((v,i) => {
+    const h = 8 + (i/history.length)*12;
+    const isLast = i === history.length - 1;
+    const col = isLast && status === 'running' ? '#378add' : (v ? '#0ea370' : '#e24b4a');
+    return `<div class="pw-spark-bar" style="height:${h}px;background:${col};opacity:${v?0.9:0.7}"></div>`;
+  }).join('');
+}
+
+function renderTable() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const rows = REPOS.filter(r => {
+    const matchFilter = currentFilter === 'all' || r.status === currentFilter;
+    const matchSearch = !q || r.repo.toLowerCase().includes(q) || r.workflow.toLowerCase().includes(q) || r.branch.toLowerCase().includes(q);
+    return matchFilter && matchSearch;
+  });
+
+  const tbody = document.getElementById('pw-tbody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state">No pipelines match this filter</div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map((r, i) => {
+    const sha = SHAS[i % SHAS.length];
+    const pct = r.dur ? Math.min(100, (r.dur / 240) * 100) : (r.status === 'queued' ? 0 : 50);
+    return `
+    <tr class="pw-row" onclick="sendPrompt('Show details for ${r.workflow} in ${r.repo} on branch ${r.branch}')">
+      <td><span class="run-dot ${r.status}"></span></td>
+      <td>
+        <div class="pw-repo">${r.repo}</div>
+        <div class="pw-workflow">${r.workflow}</div>
+        <div class="pw-sha">${sha}</div>
+      </td>
+      <td><span class="pw-branch">${r.branch}</span></td>
+      <td>
+        <div class="pw-actor">
+          <div class="pw-avatar">${r.actor}</div>
+          ${r.actorName}
+        </div>
+      </td>
+      <td><span class="status-badge ${r.status}">${r.status}</span></td>
+      <td>
+        <div class="pw-duration">${fmtDur(r.dur)}</div>
+        <div class="pw-bar-wrap" style="margin-top:4px"><div class="pw-bar ${r.status}" style="width:${pct}%"></div></div>
+      </td>
+      <td><div class="pw-spark">${makeSparkline(r.history, r.status)}</div></td>
+      <td><span class="pw-time">${timeAgo(r.started)}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function updateStats() {
+  const total = REPOS.length;
+  const successes = REPOS.filter(r => r.status === 'success').length;
+  const active = REPOS.filter(r => r.status === 'running' || r.status === 'queued').length;
+  const durations = REPOS.filter(r => r.dur).map(r => r.dur);
+  const avg = durations.reduce((a,b) => a+b, 0) / durations.length;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-rate').textContent = Math.round(successes/total*100) + '%';
+  document.getElementById('stat-rate-sub').textContent = successes + ' of ' + total + ' runs';
+  document.getElementById('stat-active').textContent = active;
+  document.getElementById('stat-avg').textContent = fmtDur(Math.round(avg));
+}
+
+updateStats();
+renderTable();
+</script>
